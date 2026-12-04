@@ -5,8 +5,9 @@ The site is a static Progressive Web App (PWA) intended for GitHub Pages. Drafts
 ## Set up the shared database
 
 1. Create a Supabase project and run `supabase-schema.sql` in its SQL Editor.
-2. In Supabase Authentication, disable public sign-ups and create a password account for each approved user.
-3. Add each approved account to the shared workspace by running this in the SQL Editor, replacing the email:
+2. In Supabase Authentication → URL Configuration, set the Site URL to the published GitHub Pages URL and add that same URL to the allowed Redirect URLs.
+3. Keep public sign-ups disabled and invite each approved user from Supabase Authentication. Invitees can open the link on the published site and choose their own password.
+4. Add each approved account to the shared workspace by running this in the SQL Editor, replacing the email:
 
    ```sql
    insert into public.authorized_users (user_id)
@@ -14,8 +15,8 @@ The site is a static Progressive Web App (PWA) intended for GitHub Pages. Drafts
    on conflict (user_id) do nothing;
    ```
 
-4. Copy the project URL and its publishable/anon key into `supabase-config.js`. This browser key is public by design; never put a `service_role` or secret key in this website. The database row-level security policies restrict data to approved accounts.
-5. Test sign-in and sync before entering real responses. All approved users share and can read, edit, and delete the same response collection.
+5. Copy the project URL and its publishable/anon key into `supabase-config.js`. This browser key is public by design; never put a `service_role` or secret key in this website. The database row-level security policies restrict data to approved accounts.
+6. Test sign-in and sync before entering real responses. All approved users share and can read, edit, and delete the same response collection.
 
 Responses concern family and children. Keep sign-in limited to trusted project members and follow the school's consent, confidentiality, retention, and data-protection requirements. Local browser storage is not encrypted and is accessible to other users of that device.
 

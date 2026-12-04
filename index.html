@@ -400,6 +400,48 @@
 <script src="./supabase-config.js"></script>
 <script>
 (function () {
+  "use strict";
+  var hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  var queryParams = new URLSearchParams(window.location.search);
+  var error = hashParams.get("error_description") || queryParams.get("error_description");
+  var type = hashParams.get("type");
+  var accessToken = hashParams.get("access_token");
+  var refreshToken = hashParams.get("refresh_token");
+  var pendingSession = null;
+  if (!error && (type === "invite" || type === "recovery")) {
+    if (accessToken && refreshToken) {
+      var expiresIn = Number(hashParams.get("expires_in")) || 3600;
+      pendingSession = {
+        access_token: accessToken,
+        refresh_token: refreshToken,
+        token_type: hashParams.get("token_type") || "bearer",
+        expires_in: expiresIn,
+        expires_at: Math.floor(Date.now() / 1000) + expiresIn
+      };
+    } else {
+      error = "This password setup link is incomplete. Ask the project owner to send a new one.";
+    }
+  }
+  if (window.location.hash || error) {
+    window.history.replaceState(null, document.title, window.location.pathname);
+  }
+  window.SUPABASE_PENDING_AUTH_SESSION = pendingSession;
+  window.SUPABASE_AUTH_REDIRECT_ERROR = error || "";
+  var form = document.createElement("form");
+  form.id = "inviteSetupForm";
+  form.className = "auth-form";
+  form.hidden = true;
+  form.innerHTML =
+    '<p class="auth-note">Choose a password to finish setting up your shared cloud account.</p>' +
+    '<label>New password<input type="password" id="invitePassword" autocomplete="new-password" minlength="8" required></label>' +
+    '<label>Confirm password<input type="password" id="invitePasswordConfirm" autocomplete="new-password" minlength="8" required></label>' +
+    '<button type="submit" class="btn primary" id="btnSetPassword">Set password and sync</button>';
+  var accountForm = document.getElementById("accountForm");
+  accountForm.parentNode.insertBefore(form, accountForm.nextSibling);
+})();
+</script>
+<script>
+(function () {
   'use strict';
 
   /* =========================================================
@@ -527,6 +569,8 @@
   var editVersion = 0;
   var authSession = null;
   var AUTH_KEY = "corinth_sba_auth_v1";
+  var pendingAuthSetup = window.SUPABASE_PENDING_AUTH_SESSION || null;
+  var authRedirectError = window.SUPABASE_AUTH_REDIRECT_ERROR || "";
 
   function uid() {
     return "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2096,6 +2140,9 @@
     var configured = !!cloudConfig();
     var form = document.getElementById("accountForm");
     if (!form) return;
+    var inviteForm = document.getElementById("inviteSetupForm");
+    form.hidden = !!pendingAuthSetup;
+    if (inviteForm) inviteForm.hidden = !pendingAuthSetup;
     var fields = form.querySelectorAll("label");
     var signedIn = !!(authSession && authSession.access_token);
     fields[0].hidden = signedIn;
@@ -2109,6 +2156,11 @@
     if (!configured) {
       note.textContent = "Add your Supabase project URL and publishable anon key in supabase-config.js. See README.md for database setup.";
       setCloudStatus("Offline-ready · configure Supabase to share data across devices.");
+    } else if (authRedirectError) {
+      note.textContent = authRedirectError + " Ask the project owner to resend the invitation.";
+      setCloudStatus("Invitation link could not be used. Request a new invitation.", "error");
+    } else if (pendingAuthSetup) {
+      note.textContent = "Choose a password below to finish setting up your cloud account.";
     } else if (signedIn) {
       note.textContent = "Signed in as " + ((authSession.user && authSession.user.email) || "an approved account") + ". Changes sync when online; edits made offline stay queued on this device.";
       if (!navigator.onLine) setCloudStatus("Offline · changes are saved on this device and queued.");
@@ -2149,6 +2201,52 @@
       toast("Could not sign in or sync: " + err.message, "err");
     } finally {
       button.disabled = !cloudConfig();
+    }
+  });
+  document.getElementById("inviteSetupForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var button = document.getElementById("btnSetPassword");
+    var password = document.getElementById("invitePassword").value;
+    if (password !== document.getElementById("invitePasswordConfirm").value) {
+      toast("The passwords do not match.", "err");
+      return;
+    }
+    button.disabled = true;
+    try {
+      var config = cloudConfig();
+      if (!config || !pendingAuthSetup) throw new Error("The password setup link is no longer available. Ask the project owner to resend the invitation.");
+      var response = await fetch(config.url + "/auth/v1/user", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": config.anonKey,
+          "Authorization": "Bearer " + pendingAuthSetup.access_token
+        },
+        body: JSON.stringify({ password: password })
+      });
+      var user = await response.json().catch(function () { return {}; });
+      if (!response.ok) throw new Error(user.msg || user.message || user.error_description || user.error || "Could not set the password.");
+      pendingAuthSetup.user = user;
+      var completedSession = pendingAuthSetup;
+      pendingAuthSetup = null;
+      saveAuthSession(completedSession);
+      document.getElementById("invitePassword").value = "";
+      document.getElementById("invitePasswordConfirm").value = "";
+      try {
+        await syncCloud();
+        toast("Password set and responses synced.", "ok");
+      } catch (syncError) {
+        console.error("Initial cloud sync failed:", syncError);
+        setCloudStatus("Password set. Sync failed: " + syncError.message, "error");
+        toast("Password set, but the first sync failed. Use Sync now when online.", "err");
+      }
+    } catch (err) {
+      console.error("Cloud password setup failed:", err);
+      setCloudStatus("Password setup failed: " + err.message, "error");
+      toast("Could not set the password: " + err.message, "err");
+    } finally {
+      button.disabled = false;
+      renderAccountState();
     }
   });
   document.getElementById("btnSignOut").addEventListener("click", async function () {
@@ -2201,6 +2299,10 @@
       document.getElementById("successBox").hidden = false;
     }
     loadAuthSession();
+    if (pendingAuthSetup || authRedirectError) {
+      accountModal.classList.add("open");
+      if (authRedirectError) toast(authRedirectError, "err");
+    }
     if (authSession && navigator.onLine) {
       syncCloud().catch(function (err) {
         console.error("Cloud sync failed:", err);

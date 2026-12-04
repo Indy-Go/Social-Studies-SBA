@@ -1,6 +1,6 @@
 "use strict";
 
-var CACHE_NAME = "corinth-sba-v1";
+var CACHE_NAME = "corinth-sba-v2";
 var APP_FILES = ["./index.html", "./manifest.webmanifest", "./supabase-config.js", "./icon.svg"];
 var APP_ROOT = new URL("./", self.registration.scope);
 var INDEX_URL = new URL("./index.html", self.registration.scope);
