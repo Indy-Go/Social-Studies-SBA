@@ -21,11 +21,10 @@ Responses concern family and children. Keep sign-in limited to trusted project m
 
 ## Publish on GitHub Pages
 
-This folder is in Downloads, which may contain unrelated personal files. The included `.gitignore` deliberately allows only the website, schema, setup notes, and Pages workflow into Git. Do not force-add other Downloads files.
+The app is published from the public repository [Indy-Go/Social-Studies-SBA](https://github.com/Indy-Go/Social-Studies-SBA). Only the website, database schema, setup notes, and deployment workflow belong in that repository; do not upload other files from the Downloads folder.
 
-1. Create a dedicated GitHub repository for this project (or move these allow-listed files into a clean repository).
-2. Push the files to the repository's `main` branch.
-3. In repository **Settings → Pages**, choose **GitHub Actions** as the build and deployment source. The workflow publishes only the website files.
-4. Open the Pages URL on Android or iOS while online and choose **Add to Home Screen** / **Install**. Open it once online before relying on offline access.
+1. In repository **Settings → Pages**, choose **GitHub Actions** as the build and deployment source.
+2. The workflow publishes the website on pushes to `main`. GitHub Pages is not a database; shared sign-in and sync stay disabled until a Supabase project is configured above.
+3. Open the Pages URL on Android or iOS while online and choose **Add to Home Screen** / **Install**. Open it once online before relying on offline access.
 
 GitHub Pages serves the static website; Supabase is the separate database/auth provider. Each device keeps its own offline copy until it next syncs. Avoid editing the same form simultaneously on multiple devices; when edits overlap, the most recently timestamped version wins.
