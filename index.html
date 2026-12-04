@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f6f6c">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>Family Conflict Questionnaire — CSEC Social Studies SBA</title>
+<style>
+  :root{
+    --bg:#eef2f6; --card:#ffffff; --ink:#12232e; --muted:#5b6b76;
+    --accent:#0f6f6c; --accent-dark:#0b4f4d; --accent-soft:#e8f6f4;
+    --line:#d8e0e6; --danger:#b3261e; --danger-soft:#fff8f7;
+    --ok:#1f7a3f; --radius:14px;
+    --shadow:0 2px 6px rgba(16,40,52,.06), 0 12px 28px rgba(16,40,52,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased;
+    padding-bottom:60px;
+  }
+  .topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .topbar-inner{max-width:920px;margin:0 auto;padding:.65rem 1rem;
+    display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between}
+  .brand{display:flex;flex-direction:column;line-height:1.25}
+  .brand strong{font-size:.95rem;color:var(--accent-dark)}
+  .brand span{font-size:.75rem;color:var(--muted)}
+  .actions{display:flex;flex-wrap:wrap;gap:.4rem}
+  .cloud-status{max-width:920px;margin:0 auto;padding:.25rem 1rem .35rem;
+    color:var(--muted);font-size:.72rem;display:flex;justify-content:space-between;gap:.7rem}
+  .cloud-status.error{color:var(--danger)}
+  .cloud-status.online{color:var(--ok)}
+  .auth-form{display:grid;gap:.75rem}
+  .auth-form label{font-size:.82rem;font-weight:600}
+  .auth-form input{display:block;width:100%;margin-top:.25rem;padding:.65rem .75rem;
+    font:inherit;border:1px solid var(--line);border-radius:9px}
+  .auth-note{font-size:.78rem;color:var(--muted);margin:0}
+  .btn{font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;
+    background:#fff;color:var(--ink);border:1px solid var(--line);
+    padding:.5rem .8rem;border-radius:9px;transition:.15s;white-space:nowrap}
+  .btn:hover{border-color:var(--accent);color:var(--accent-dark);background:#f7fdfc}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:var(--accent-dark);border-color:var(--accent-dark);color:#fff}
+  .btn.danger{color:var(--danger);border-color:#eecfcc}
+  .btn.danger:hover{background:var(--danger-soft);border-color:var(--danger);color:var(--danger)}
+  .btn.small{font-size:.75rem;padding:.35rem .6rem}
+  .badge{display:inline-block;min-width:1.35rem;text-align:center;background:var(--accent);
+    color:#fff;border-radius:999px;font-size:.7rem;padding:.1rem .35rem;margin-left:.25rem}
+  .progress-track{height:4px;background:#dfe7ec;width:100%}
+  .progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#2ea8a2);
+    transition:width .3s ease}
+  .progress-meta{max-width:920px;margin:0 auto;padding:.25rem 1rem .4rem;
+    font-size:.72rem;color:var(--muted);text-align:right}
+  main{max-width:920px;margin:1.25rem auto;padding:0 1rem}
+  .sheet{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:1.75rem 1.6rem 1.6rem;border:1px solid var(--line)}
+  .school{margin:0;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--accent);font-weight:700}
+  .sheet-head h1{font-size:1.22rem;line-height:1.35;margin:.35rem 0 .25rem}
+  .subtitle{margin:0 0 .9rem;font-size:.85rem;color:var(--muted);font-weight:600}
+  .intro{margin:0;font-size:.88rem;color:#2d4351;background:#f5fafb;
+    border-left:4px solid var(--accent);border-radius:0 10px 10px 0;
+    padding:.8rem 1rem}
+  .status{margin:1rem 0 0;font-size:.78rem;color:var(--muted);
+    display:flex;align-items:center;gap:.4rem}
+  .status.saved{color:var(--ok)}
+  .status.saved::before{content:"●";font-size:.6rem}
+  .stage{margin-top:1.9rem}
+  .stage h2{font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--accent-dark);margin:0 0 .9rem;padding-bottom:.5rem;
+    border-bottom:2px solid var(--accent-soft)}
+  .q{border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem 1.1rem;
+    margin:0 0 .9rem;background:#fff;transition:border-color .15s,background .15s}
+  .q.invalid{border-color:var(--danger);background:var(--danger-soft)}
+  .q-label{margin:0 0 .8rem;font-weight:600;font-size:.94rem;line-height:1.45}
+  .options{display:flex;flex-direction:column;gap:.45rem}
+  .opt{display:flex;align-items:flex-start;gap:.65rem;padding:.55rem .75rem;
+    border:1px solid var(--line);border-radius:10px;cursor:pointer;background:#fff;
+    transition:.12s;font-size:.9rem}
+  .opt:hover{border-color:var(--accent);background:#f5fcfb}
+  .opt input{width:18px;height:18px;margin:.1rem 0 0;flex:none;cursor:pointer;
+    accent-color:var(--accent)}
+  .opt.checked{border-color:var(--accent);background:var(--accent-soft);
+    box-shadow:inset 0 0 0 1px var(--accent)}
+  .opt span{flex:1}
+  .other-input{margin:.1rem 0 .1rem 2.6rem;padding:.55rem .75rem;font:inherit;
+    font-size:.88rem;border:1px solid var(--line);border-radius:10px;
+    max-width:340px;width:calc(100% - 2.6rem);background:#fff}
+  .other-input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  .other-input.invalid{border-color:var(--danger);background:var(--danger-soft)}
+  textarea{width:100%;min-height:115px;padding:.7rem .85rem;font:inherit;font-size:.9rem;
+    border:1px solid var(--line);border-radius:10px;resize:vertical;background:#fff}
+  textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  .grid-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;
+    border-radius:10px;border:1px solid var(--line)}
+  table.grid{border-collapse:collapse;width:100%;min-width:660px;font-size:.86rem}
+  table.grid th,table.grid td{border-bottom:1px solid var(--line);
+    border-right:1px solid var(--line);padding:.6rem .5rem}
+  table.grid th:last-child,table.grid td:last-child{border-right:none}
+  table.grid tr:last-child td{border-bottom:none}
+  table.grid thead th{background:#f3f7f9;font-size:.75rem;font-weight:700;
+    text-align:center;color:var(--muted);vertical-align:bottom}
+  table.grid thead th:first-child{background:#f3f7f9}
+  table.grid td.rowlabel{text-align:left;line-height:1.4;width:44%;font-size:.86rem}
+  table.grid td.cell{text-align:center;width:11.2%}
+  table.grid tbody tr:nth-child(even){background:#fbfdfe}
+  table.grid input[type=radio]{width:18px;height:18px;margin:0;cursor:pointer;
+    accent-color:var(--accent)}
+  .footer-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.6rem;
+    padding-top:1.3rem;border-top:1px solid var(--line)}
+  .footer-actions .btn{padding:.7rem 1.1rem;font-size:.88rem}
+  .success-box{margin-top:1.2rem;border:1px solid #bfe3c9;background:#f1fbf3;
+    border-radius:12px;padding:1rem 1.1rem}
+  .success-box strong{color:var(--ok);display:block;margin-bottom:.25rem}
+  .success-box p{margin:0 0 .8rem;font-size:.86rem;color:#2d4351}
+  .success-box .btn{margin-right:.5rem}
+  .modal{position:fixed;inset:0;background:rgba(14,32,42,.55);display:none;
+    align-items:flex-start;justify-content:center;padding:1.2rem;z-index:80;overflow:auto}
+  .modal.open{display:flex}
+  .modal-card{background:#fff;border-radius:var(--radius);width:100%;max-width:640px;
+    box-shadow:0 20px 60px rgba(0,0,0,.3);margin:1rem 0}
+  .modal-card.wide{max-width:900px}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;
+    padding:1rem 1.2rem;border-bottom:1px solid var(--line)}
+  .modal-head h3{margin:0;font-size:1rem}
+  .modal-body{padding:1rem 1.2rem;max-height:60vh;overflow:auto}
+  .modal-foot{padding:.85rem 1.2rem;border-top:1px solid var(--line);
+    font-size:.76rem;color:var(--muted)}
+  .resp{display:flex;justify-content:space-between;gap:1rem;align-items:center;
+    padding:.8rem .9rem;border:1px solid var(--line);border-radius:11px;margin-bottom:.6rem;
+    flex-wrap:wrap}
+  .resp-info{display:flex;flex-direction:column;gap:.15rem;font-size:.78rem;color:var(--muted)}
+  .resp-info strong{font-size:.88rem;color:var(--ink)}
+  .resp-btns{display:flex;gap:.35rem;flex-wrap:wrap}
+  .pill{background:var(--accent-soft);color:var(--accent-dark);border-radius:999px;
+    font-size:.65rem;padding:.1rem .5rem;font-weight:700;margin-left:.35rem}
+  .empty{color:var(--muted);font-size:.86rem;text-align:center;padding:1.5rem 0}
+  .toast{position:fixed;left:50%;bottom:1.4rem;transform:translate(-50%,140%);
+    background:#17313f;color:#fff;padding:.7rem 1.1rem;border-radius:11px;
+    font-size:.85rem;font-weight:600;z-index:120;opacity:0;pointer-events:none;
+    transition:.28s ease;max-width:90vw;text-align:center}
+  .toast.show{transform:translate(-50%,0);opacity:1}
+  .toast.ok{background:#1f7a3f}
+  .toast.err{background:#a3231c}
+
+  /* ============ Statistics panel ============ */
+  .stat-summary {
+    display: flex; gap: 1rem 1.5rem; flex-wrap: wrap;
+    margin-bottom: 1.5rem; padding: .9rem 1rem;
+    background: var(--accent-soft); border-radius: 10px;
+  }
+  .stat-summary div { font-size: .78rem; color: var(--muted); line-height: 1.2; }
+  .stat-summary strong {
+    font-size: 1.35rem; color: var(--accent-dark);
+    display: block; line-height: 1.1; margin-bottom: .1rem;
+  }
+  .stat-stage {
+    color: var(--accent-dark); font-size: .78rem; text-transform: uppercase;
+    letter-spacing: .07em; margin: 1.5rem 0 .6rem; padding-bottom: .4rem;
+    border-bottom: 2px solid var(--accent-soft);
+  }
+  .stat-block {
+    margin-bottom: 1rem; padding: .9rem 1rem;
+    border: 1px solid var(--line); border-radius: 11px;
+  }
+  .stat-q { margin: 0 0 .25rem; font-weight: 600; font-size: .88rem; line-height: 1.4; }
+  .stat-meta { margin: 0 0 .7rem; font-size: .72rem; color: var(--muted); }
+  .stat-row { display: flex; align-items: center; gap: .6rem; margin-bottom: .35rem; font-size: .82rem; }
+  .stat-label { flex: 0 0 40%; word-break: break-word; line-height: 1.3; }
+  .stat-bar-wrap {
+    flex: 1; height: 20px; background: #eef2f6; border-radius: 6px;
+    position: relative; overflow: hidden;
+  }
+  .stat-bar {
+    height: 100%; background: linear-gradient(90deg, var(--accent), #2ea8a2);
+    border-radius: 6px; min-width: 0;
+  }
+  .stat-val {
+    flex: 0 0 auto; font-size: .76rem; font-variant-numeric: tabular-nums;
+    min-width: 72px; text-align: right; color: var(--muted);
+  }
+  .stat-other { margin-top: .5rem; font-size: .78rem; }
+  .stat-other strong { color: var(--accent-dark); }
+  .stat-other ul { margin: .25rem 0 0 1.2rem; padding: 0; color: var(--muted); }
+  .stat-other li { margin-bottom: .15rem; }
+
+  .likert-row {
+    margin-bottom: 1rem; padding-bottom: .8rem;
+    border-bottom: 1px dashed #e3e9ed;
+  }
+  .likert-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .likert-label { margin: 0 0 .2rem; font-size: .84rem; font-weight: 600; line-height: 1.4; }
+  .likert-bar {
+    display: flex; height: 22px; border-radius: 6px;
+    overflow: hidden; background: #eef2f6;
+  }
+  .likert-bar.likert-empty {
+    display: flex; align-items: center; justify-content: center;
+    font-size: .74rem; color: var(--muted); font-style: italic;
+  }
+  .likert-seg { height: 100%; }
+  .likert-legend {
+    display: flex; flex-wrap: wrap; gap: .3rem .9rem;
+    margin-top: .45rem; font-size: .72rem; color: var(--muted);
+  }
+  .likert-legend span { display: inline-flex; align-items: center; gap: .3rem; }
+  .likert-legend i {
+    display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+  }
+
+  .stat-texts {
+    margin: .4rem 0 0; padding-left: 1.4rem;
+    font-size: .82rem; line-height: 1.45;
+    max-height: 220px; overflow: auto;
+  }
+  .stat-texts li { margin-bottom: .35rem; }
+
+  /* ---------- Print ---------- */
+  @media print{
+    body{background:#fff;padding:0;font-size:11pt}
+    .topbar,.modal,.toast,.footer-actions,.success-box,#toast{display:none !important}
+    main{margin:0;max-width:none;padding:0}
+    .sheet{box-shadow:none;border:none;border-radius:0;padding:0}
+    .q{break-inside:avoid;page-break-inside:avoid;border-color:#bbb}
+    .opt{background:#fff !important;box-shadow:none !important}
+    table.grid{min-width:0}
+    .grid-wrap{overflow:visible;border:none}
+    .status{display:none}
+  }
+  @media (max-width:560px){
+    .sheet{padding:1.2rem 1rem}
+    .sheet-head h1{font-size:1.05rem}
+    .brand span{display:none}
+    .actions{width:100%}
+    .actions .btn{flex:1 1 auto;text-align:center}
+    .stat-row { flex-wrap: wrap; }
+    .stat-label { flex: 0 0 100%; font-size: .82rem; }
+    .stat-bar-wrap { flex: 1 1 100%; }
+    .stat-val { flex: 0 0 auto; text-align: left; }
+    .likert-legend { gap: .2rem .55rem; font-size: .7rem; }
+  }
+
+  /* Print the statistics panel cleanly on its own */
+  @media print {
+    body.printing-stats .topbar,
+    body.printing-stats main,
+    body.printing-stats .footer-actions,
+    body.printing-stats .success-box,
+    body.printing-stats .toast,
+    body.printing-stats .modal:not(#modalStats) { display: none !important; }
+    body.printing-stats #modalStats {
+      position: static !important; background: none !important;
+      padding: 0 !important; display: block !important; overflow: visible !important;
+    }
+    body.printing-stats #modalStats .modal-card {
+      box-shadow: none; max-width: none; max-height: none;
+      margin: 0; border-radius: 0; border: none;
+    }
+    body.printing-stats #modalStats .modal-head,
+    body.printing-stats #modalStats .modal-foot { display: none; }
+    body.printing-stats #modalStats .modal-body {
+      max-height: none; overflow: visible; padding: 0;
+    }
+    body.printing-stats .stat-block,
+    body.printing-stats .likert-row { page-break-inside: avoid; }
+    body.printing-stats .stat-bar,
+    body.printing-stats .likert-seg,
+    body.printing-stats .likert-legend i,
+    body.printing-stats .stat-summary {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <strong>CSEC Social Studies SBA</strong>
+      <span>Family Conflict &amp; Children's Behaviour — Corinth, St. David</span>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" id="btnResponses">Saved Forms <span class="badge" id="countBadge">0</span></button>
+      <button type="button" class="btn" id="btnNew">New Blank Form</button>
+      <button type="button" class="btn" id="btnExportCsv">Export CSV</button>
+      <button type="button" class="btn" id="btnExportJson">Backup</button>
+      <button type="button" class="btn" id="btnImport">Restore</button>
+      <button type="button" class="btn" id="btnStats">Statistics</button>
+      <button type="button" class="btn" id="btnSavePdf">Save / PDF</button>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="progress-meta" id="progressText">0 of 20 answered</div>
+  <div class="cloud-status" id="cloudStatus" role="status" aria-live="polite">
+    <span>Offline-ready · this device only until cloud sync is configured</span>
+    <button type="button" class="btn small" id="btnAccount">Cloud account</button>
+  </div>
+</div>
+
+<main>
+  <div class="sheet">
+    <header class="sheet-head">
+      <p class="school">St. David Catholic Secondary School</p>
+      <h1>An Investigation into the Effects of Family Conflict on Children's Behaviour in Corinth, St. David</h1>
+      <p class="subtitle">CSEC Social Studies School-Based Assessment (SBA)</p>
+      <p class="intro">
+        Good day. We are Form 5 students of St. David Catholic Secondary School conducting a research
+        project on the effects of family conflict on children's behaviour in Corinth, St. David.
+        Please answer all 20 questions honestly. Do not write your name on this form; all responses
+        are strictly confidential and anonymous.
+      </p>
+    </header>
+
+    <div class="status" id="statusLine">New blank form — nothing saved yet.</div>
+
+    <form id="sbaForm" autocomplete="off" novalidate>
+      <div id="formSections"></div>
+    </form>
+
+    <div class="footer-actions">
+      <button type="button" class="btn primary" id="btnFinish">Save &amp; Submit Form</button>
+      <button type="button" class="btn" id="btnSaveDraft">Save Progress</button>
+      <button type="button" class="btn danger" id="btnClear">Clear This Form</button>
+    </div>
+
+    <div class="success-box" id="successBox" hidden>
+      <strong>✔ Form submitted and saved.</strong>
+      <p>All 20 questions are complete. You can now start another form, or open Saved Forms to export.</p>
+      <button type="button" class="btn primary" id="btnNewAfter">Start New Blank Form</button>
+      <button type="button" class="btn" id="btnStayAfter">Stay on This Form</button>
+    </div>
+  </div>
+</main>
+
+<!-- Saved Forms modal -->
+<div class="modal" id="modalResponses" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modalTitle">Saved Forms</h3>
+      <button type="button" class="btn small" id="btnCloseModal">Close</button>
+    </div>
+    <div class="modal-body" id="responseList"></div>
+    <div class="modal-foot">
+      Drafts are stored on this device and sync to the shared database after you sign in and reconnect.
+      Use <strong>Backup</strong> regularly as an additional copy.
+    </div>
+  </div>
+</div>
+
+<!-- Statistics modal -->
+<div class="modal" id="modalStats" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+  <div class="modal-card wide">
+    <div class="modal-head">
+      <h3 id="statsTitle">Response Statistics</h3>
+      <div style="display:flex;gap:.35rem;">
+        <button type="button" class="btn small" id="btnStatsPrint">Print</button>
+        <button type="button" class="btn small" id="btnCloseStats">Close</button>
+      </div>
+    </div>
+    <div class="modal-body" id="statsBody"></div>
+  </div>
+</div>
+
+<!-- Cloud account modal -->
+<div class="modal" id="modalAccount" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="accountTitle">Shared cloud storage</h3>
+      <button type="button" class="btn small" id="btnCloseAccount">Close</button>
+    </div>
+    <div class="modal-body">
+      <form class="auth-form" id="accountForm">
+        <p class="auth-note" id="accountNote">Sign in with an account approved by the project owner. Your local drafts remain available offline.</p>
+        <label>Email address
+          <input type="email" id="accountEmail" autocomplete="username" required>
+        </label>
+        <label>Password
+          <input type="password" id="accountPassword" autocomplete="current-password" required>
+        </label>
+        <button type="submit" class="btn primary" id="btnSignIn">Sign in and sync</button>
+        <button type="button" class="btn" id="btnSignOut" hidden>Sign out</button>
+        <button type="button" class="btn" id="btnSyncNow">Sync now</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileImport" accept="application/json,.json" hidden>
+<div class="toast" id="toast"></div>
+
+<script src="./supabase-config.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     1. QUESTION SCHEMA
+     ========================================================= */
+  var COLUMNS = ["Strongly Agree", "Agree", "Neutral", "Disagree", "Strongly Disagree"];
+
+  var SCHEMA = [
+    {
+      title: "Stage 1: Past & Background Information",
+      questions: [
+        { id:"q1", type:"radio", text:"1. What is your sex?",
+          options:["Male","Female"] },
+        { id:"q2", type:"radio", text:"2. Which age group do you belong to?",
+          options:["11–14 years","15–17 years","18–25 years","26–40 years","Over 40 years"] },
+        { id:"q3", type:"radio", text:"3. How long have you lived in Corinth, St. David?",
+          options:["Less than 1 year","1–5 years","6–10 years","Over 10 years"] },
+        { id:"q4", type:"radio", text:"4. What category best describes your household structure?",
+          options:["Nuclear family (two parents and children)","Single-parent family",
+                   "Extended family (includes grandparents, aunts, uncles, etc.)",
+                   "Blended / Reconstituted family","Sibling household"] },
+        { id:"q5", type:"radio", text:"5. What is your current role in your household?",
+          options:["Student / Child (under 18)","Parent / Guardian","Older sibling / Relative"] }
+      ]
+    },
+    {
+      title: "Stage 2: Triggers & Occurrence of Family Conflict",
+      questions: [
+        { id:"q6", type:"radio", other:true,
+          text:"6. What do you believe is the MAIN trigger or cause of family conflict in Corinth, St. David?",
+          options:["Financial / money problems","Poor communication between family members",
+                   "Differences in parenting or discipline styles","Substance abuse (alcohol/drugs)",
+                   "Infidelity or trust issues"] },
+        { id:"q7", type:"radio",
+          text:"7. Who is most often involved when conflicts start within households in your community?",
+          options:["Parents / guardians only","Parents and children (ages 11–17)","Siblings",
+                   "Extended family members living in the home"] },
+        { id:"q8", type:"radio",
+          text:"8. How frequently do serious arguments or conflicts occur in households within your community?",
+          options:["Daily","A few times a week","Once or twice a month","Rarely","Never"] }
+      ]
+    },
+    {
+      title: "Stage 3: Resulting Effects on Children's Behaviour (Ages 11–17)",
+      questions: [
+        { id:"q9", type:"radio",
+          text:"9. To what extent do you believe constant family conflict affects the behaviour of children aged 11–17?",
+          options:["To a very great extent","To a moderate extent","To a small extent","Not at all"] },
+        { id:"q10", type:"radio",
+          text:"10. Which behavioural change is MOST commonly seen in children (ages 11–17) experiencing family conflict?",
+          options:["Aggression, anger, or fighting with peers",
+                   "Withdrawal, quietness, or isolation from others",
+                   "Disrespect or rebellion toward parents and teachers",
+                   "Frequent sadness, anxiety, or emotional distress",
+                   "Involvement in risky behaviours (e.g., truancy, substance use)"] },
+        { id:"q11", type:"radio",
+          text:"11. How does conflict at home subsequently affect a child's performance at school?",
+          options:["Difficulty concentrating in class","Drop in grades / poor academic performance",
+                   "Frequent absenteeism or lateness","Disruptive behaviour in school",
+                   "No noticeable effect"] },
+        { id:"q12", type:"radio",
+          text:"12. How does family conflict affect a child's ongoing relationships with friends and other family members?",
+          options:["They find it hard to trust or communicate with others",
+                   "They become overly aggressive or defensive around peers",
+                   "They avoid spending time at home or with relatives",
+                   "It has no effect on their relationships"] }
+      ]
+    },
+    {
+      title: "Stage 4: Evaluation of Causes & Impacts",
+      questions: [
+        { id:"grid1", type:"grid", columns: COLUMNS,
+          text:"Questions 13–17: Please indicate how strongly you agree or disagree with each statement.",
+          rows:[
+            { id:"q13", text:"13. Poor communication among family members is the primary trigger for unresolved household disputes in Corinth." },
+            { id:"q14", text:"14. Frequent arguments between adults at home cause teenagers (11–17) to become more aggressive or rebellious at school." },
+            { id:"q15", text:"15. Children living in high-conflict households are more likely to withdraw emotionally and struggle to form healthy friendships." },
+            { id:"q16", text:"16. Stress from family conflict directly lowers a student's ability to concentrate and perform well academically." },
+            { id:"q17", text:"17. Community-based counselling and parenting workshops would significantly reduce negative behavioural changes in youths in Corinth." }
+          ] }
+      ]
+    },
+    {
+      title: "Stage 5: Future Prevention & Solutions",
+      questions: [
+        { id:"q18", type:"radio",
+          text:"18. Moving forward, what is the BEST way parents and guardians can reduce conflict in the home?",
+          options:["Practicing open and respectful communication",
+                   "Avoiding arguments in front of the children",
+                   "Seeking family counselling or mediation",
+                   "Attending parenting workshops"] },
+        { id:"q19", type:"radio",
+          text:"19. What type of support should schools and the Corinth community put in place to help children affected by family conflict?",
+          options:["Access to trained guidance counsellors in schools",
+                   "Youth support groups and mentorship programmes",
+                   "Community parenting workshops and awareness campaigns",
+                   "Confidential helplines or drop-in centres"] },
+        { id:"q20", type:"textarea",
+          text:"20. Briefly state one piece of advice you would give to parents and guardians in Corinth to prevent future family disputes from negatively affecting their children:" }
+      ]
+    }
+  ];
+
+  var REQ_KEYS = (function () {
+    var keys = [];
+    SCHEMA.forEach(function (stage) {
+      stage.questions.forEach(function (q) {
+        if (q.type === "grid") q.rows.forEach(function (r) { keys.push(r.id); });
+        else keys.push(q.id);
+      });
+    });
+    return keys;
+  })();
+
+  /* =========================================================
+     2. STATE + STORAGE
+     ========================================================= */
+  var STORAGE_KEY = "corinth_sba_responses_v1";
+  var store = { responses: [], currentId: null, deletedRecords: [] };
+  var answers = {};
+  var saveTimer = null;
+  var syncTimer = null;
+  var syncing = false;
+  var syncRunning = false;
+  var editVersion = 0;
+  var authSession = null;
+  var AUTH_KEY = "corinth_sba_auth_v1";
+
+  function uid() {
+    return "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function loadStore() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.responses)) {
+          store.responses = parsed.responses;
+          store.currentId = parsed.currentId || null;
+          store.deletedRecords = Array.isArray(parsed.deletedRecords) ? parsed.deletedRecords : [];
+        }
+      }
+    } catch (e) { console.warn("Could not read saved data:", e); }
+  }
+
+  function saveStore() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      if (!syncing) scheduleCloudSync();
+      return true;
+    }
+    catch (e) {
+      toast("Could not save — browser storage is full or blocked.", "err");
+      return false;
+    }
+  }
+
+  function rememberDeletion(id) {
+    var deletedAt = new Date().toISOString();
+    store.deletedRecords = store.deletedRecords.filter(function (item) { return item.id !== id; });
+    store.deletedRecords.push({ id: id, deletedAt: deletedAt });
+  }
+
+  function currentRecord() {
+    for (var i = 0; i < store.responses.length; i++) {
+      if (store.responses[i].id === store.currentId) return store.responses[i];
+    }
+    return null;
+  }
+
+  function persist(silent) {
+    var hasContent = Object.keys(answers).some(function (k) {
+      return String(answers[k] || "").trim() !== "";
+    });
+    if (!hasContent && !currentRecord()) { updateStatusLine(); return; }
+    var rec = currentRecord();
+    if (!rec) {
+      rec = { id: uid(), createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(), status: "draft", answers: {} };
+      store.responses.push(rec);
+      store.currentId = rec.id;
+    }
+    rec.answers = JSON.parse(JSON.stringify(answers));
+    rec.updatedAt = new Date().toISOString();
+    if (rec.status === "complete") rec.status = "draft";
+    saveStore();
+    updateCount();
+    updateStatusLine();
+    refreshResponseList();
+  }
+
+  function markDirty() {
+    updateProgress();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { saveTimer = null; persist(true); }, 400);
+  }
+
+  /* =========================================================
+     3. BUILD FORM DOM
+     ========================================================= */
+  function buildForm() {
+    var container = document.getElementById("formSections");
+    container.innerHTML = "";
+    SCHEMA.forEach(function (stage) {
+      var sec = document.createElement("section");
+      sec.className = "stage";
+      var h2 = document.createElement("h2");
+      h2.textContent = stage.title;
+      sec.appendChild(h2);
+      stage.questions.forEach(function (q) { sec.appendChild(renderQuestion(q)); });
+      container.appendChild(sec);
+    });
+  }
+
+  function renderQuestion(q) {
+    var box = document.createElement("div");
+    box.className = "q";
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-labelledby", "lbl_" + q.id);
+
+    var label = document.createElement("p");
+    label.className = "q-label";
+    label.id = "lbl_" + q.id;
+    label.textContent = q.text;
+    box.appendChild(label);
+
+    if (q.type === "radio") {
+      var wrap = document.createElement("div");
+      wrap.className = "options";
+      q.options.forEach(function (opt, i) {
+        wrap.appendChild(makeOption(q.id, opt, "q_" + q.id + "_" + i));
+      });
+      if (q.other) {
+        wrap.appendChild(makeOption(q.id, "Other", "q_" + q.id + "_other"));
+        var otherInput = document.createElement("input");
+        otherInput.type = "text";
+        otherInput.id = q.id + "_othertext";
+        otherInput.className = "other-input";
+        otherInput.placeholder = "Please specify…";
+        otherInput.autocomplete = "off";
+        otherInput.dataset.qid = q.id;
+        otherInput.setAttribute("aria-label", "Other — please specify");
+        wrap.appendChild(otherInput);
+      }
+      box.appendChild(wrap);
+    }
+
+    if (q.type === "grid") {
+      var gwrap = document.createElement("div");
+      gwrap.className = "grid-wrap";
+      var table = document.createElement("table");
+      table.className = "grid";
+
+      var thead = document.createElement("thead");
+      var hrow = document.createElement("tr");
+      var corner = document.createElement("th");
+      corner.textContent = "Statement";
+      corner.style.textAlign = "left";
+      hrow.appendChild(corner);
+      q.columns.forEach(function (c) {
+        var th = document.createElement("th");
+        th.textContent = c;
+        hrow.appendChild(th);
+      });
+      thead.appendChild(hrow);
+      table.appendChild(thead);
+
+      var tbody = document.createElement("tbody");
+      q.rows.forEach(function (r) {
+        var tr = document.createElement("tr");
+        var tdLabel = document.createElement("td");
+        tdLabel.className = "rowlabel";
+        tdLabel.textContent = r.text;
+        tr.appendChild(tdLabel);
+        q.columns.forEach(function (c, ci) {
+          var td = document.createElement("td");
+          td.className = "cell";
+          var input = document.createElement("input");
+          input.type = "radio";
+          input.name = r.id;
+          input.value = c;
+          input.id = "q_" + r.id + "_" + ci;
+          input.setAttribute("aria-label", r.text + " — " + c);
+          td.appendChild(input);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      gwrap.appendChild(table);
+      box.appendChild(gwrap);
+    }
+
+    if (q.type === "textarea") {
+      var ta = document.createElement("textarea");
+      ta.id = q.id;
+      ta.rows = 4;
+      ta.maxLength = 1000;
+      ta.placeholder = "Type your answer here…";
+      ta.setAttribute("aria-labelledby", "lbl_" + q.id);
+      box.appendChild(ta);
+    }
+
+    return box;
+  }
+
+  function makeOption(name, value, domId) {
+    var lbl = document.createElement("label");
+    lbl.className = "opt";
+    lbl.setAttribute("for", domId);
+    var input = document.createElement("input");
+    input.type = "radio";
+    input.name = name;
+    input.value = value;
+    input.id = domId;
+    var span = document.createElement("span");
+    span.textContent = value;
+    lbl.appendChild(input);
+    lbl.appendChild(span);
+    return lbl;
+  }
+
+  /* =========================================================
+     4. RENDER ANSWERS
+     ========================================================= */
+  function renderAnswers() {
+    var radios = document.querySelectorAll("#formSections input[type=radio]");
+    for (var i = 0; i < radios.length; i++) {
+      radios[i].checked = (answers[radios[i].name] === radios[i].value);
+    }
+    var areas = document.querySelectorAll("#formSections textarea");
+    for (var j = 0; j < areas.length; j++) {
+      areas[j].value = answers[areas[j].id] || "";
+    }
+    var others = document.querySelectorAll("#formSections .other-input");
+    for (var k = 0; k < others.length; k++) {
+      others[k].value = answers[others[k].dataset.qid + "_other"] || "";
+    }
+    syncCheckedStyles();
+    clearErrorStyles();
+  }
+
+  function syncCheckedStyles() {
+    var opts = document.querySelectorAll("#formSections .opt");
+    for (var i = 0; i < opts.length; i++) {
+      var radio = opts[i].querySelector("input[type=radio]");
+      opts[i].classList.toggle("checked", !!(radio && radio.checked));
+    }
+  }
+
+  /* =========================================================
+     5. INPUT EVENTS
+     ========================================================= */
+  var formEl = document.getElementById("sbaForm");
+
+  formEl.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t && t.type === "radio" && t.name) {
+      editVersion++;
+      answers[t.name] = t.value;
+      syncCheckedStyles();
+      clearErrorStyles();
+      if (t.name === "q6" && t.value === "Other") {
+        var oi = document.getElementById("q6_othertext");
+        if (oi) oi.focus();
+      }
+      markDirty();
+    }
+  });
+
+  formEl.addEventListener("input", function (e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.tagName === "TEXTAREA") {
+      editVersion++;
+      answers[t.id] = t.value;
+      clearErrorStyles();
+      markDirty();
+      return;
+    }
+    if (t.classList && t.classList.contains("other-input")) {
+      editVersion++;
+      var qid = t.dataset.qid;
+      answers[qid + "_other"] = t.value;
+      var radio = document.getElementById(qid + "_other");
+      if (t.value.trim() && radio && !radio.checked) {
+        radio.checked = true;
+        answers[qid] = "Other";
+        syncCheckedStyles();
+      }
+      clearErrorStyles();
+      markDirty();
+    }
+  });
+
+  /* =========================================================
+     6. PROGRESS + STATUS
+     ========================================================= */
+  function updateProgress() {
+    var done = REQ_KEYS.filter(function (k) {
+      return String(answers[k] || "").trim() !== "";
+    }).length;
+    var pct = Math.round((done / REQ_KEYS.length) * 100);
+    document.getElementById("progressBar").style.width = pct + "%";
+    document.getElementById("progressText").textContent =
+      done + " of " + REQ_KEYS.length + " answered";
+  }
+
+  function updateCount() {
+    document.getElementById("countBadge").textContent = store.responses.length;
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return "—";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "—";
+    return d.toLocaleDateString() + ", " +
+      d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function updateStatusLine() {
+    var el = document.getElementById("statusLine");
+    var rec = currentRecord();
+    if (!rec) {
+      el.className = "status";
+      el.textContent = "New blank form — nothing saved yet.";
+      return;
+    }
+    el.className = "status saved";
+    el.textContent = (rec.status === "complete" ? "Completed form" : "Draft saved") +
+      " · last saved " + fmtDate(rec.updatedAt);
+  }
+
+  /* =========================================================
+     7. VALIDATION
+     ========================================================= */
+  function validate() {
+    var missing = [];
+    SCHEMA.forEach(function (stage) {
+      stage.questions.forEach(function (q) {
+        if (q.type === "grid") {
+          q.rows.forEach(function (r) {
+            if (!String(answers[r.id] || "").trim()) missing.push(r.id);
+          });
+        } else if (q.type === "textarea") {
+          if (!String(answers[q.id] || "").trim()) missing.push(q.id);
+        } else {
+          if (!String(answers[q.id] || "").trim()) missing.push(q.id);
+          if (q.other && answers[q.id] === "Other" &&
+              !String(answers[q.id + "_other"] || "").trim()) {
+            missing.push(q.id + "_othertext");
+          }
+        }
+      });
+    });
+    return missing;
+  }
+
+  function clearErrorStyles() {
+    var bad = document.querySelectorAll(".q.invalid, .other-input.invalid");
+    for (var i = 0; i < bad.length; i++) bad[i].classList.remove("invalid");
+  }
+
+  function showErrors(missing) {
+    clearErrorStyles();
+    var first = null;
+    missing.forEach(function (k) {
+      if (k.slice(-10) === "_othertext") {
+        var el = document.getElementById(k);
+        if (el) { el.classList.add("invalid"); if (!first) first = el; }
+        return;
+      }
+      var field = document.querySelector('#formSections [name="' + k + '"]') ||
+                  document.getElementById(k);
+      if (field) {
+        var box = field.closest ? field.closest(".q") : null;
+        if (box) { box.classList.add("invalid"); if (!first) first = box; }
+      }
+    });
+    if (first && first.scrollIntoView) {
+      first.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  /* =========================================================
+     8. ACTIONS
+     ========================================================= */
+  function saveDraft() {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    persist();
+    toast("Progress saved.", "ok");
+  }
+
+  function finishForm() {
+    var missing = validate();
+    if (missing.length) {
+      showErrors(missing);
+      toast(missing.length + " question" + (missing.length > 1 ? "s" : "") +
+            " still need" + (missing.length > 1 ? "" : "s") + " an answer.", "err");
+      return;
+    }
+    clearTimeout(saveTimer);
+    saveTimer = null;
+
+    var rec = currentRecord();
+    if (!rec) {
+      rec = { id: uid(), createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(), status: "draft", answers: {} };
+      store.responses.push(rec);
+      store.currentId = rec.id;
+    }
+    rec.answers = JSON.parse(JSON.stringify(answers));
+    rec.updatedAt = new Date().toISOString();
+    rec.status = "complete";
+    saveStore();
+
+    updateCount();
+    updateStatusLine();
+    refreshResponseList();
+    document.getElementById("successBox").hidden = false;
+    document.getElementById("successBox").scrollIntoView({ behavior: "smooth", block: "center" });
+    toast("Form submitted and saved.", "ok");
+  }
+
+  function newBlankForm() {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    var rec = currentRecord();
+    if (rec) {
+      rec.answers = JSON.parse(JSON.stringify(answers));
+      rec.updatedAt = new Date().toISOString();
+      saveStore();
+    }
+    store.currentId = null;
+    answers = {};
+    saveStore();
+    renderAnswers();
+    updateProgress();
+    updateStatusLine();
+    refreshResponseList();
+    document.getElementById("successBox").hidden = true;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    toast("New blank form ready.", "ok");
+  }
+
+  function clearCurrentForm() {
+    var rec = currentRecord();
+    var msg = rec
+      ? "Clear all answers on this form? The saved copy will also be deleted."
+      : "Clear all answers on this form?";
+    if (!confirm(msg)) return;
+    if (rec) {
+      rememberDeletion(rec.id);
+      store.responses = store.responses.filter(function (r) { return r.id !== rec.id; });
+      store.currentId = null;
+    }
+    answers = {};
+    saveStore();
+    renderAnswers();
+    updateProgress();
+    updateStatusLine();
+    refreshResponseList();
+    document.getElementById("successBox").hidden = true;
+    toast("Form cleared.", "ok");
+  }
+
+  function openResponse(id) {
+    var rec = null;
+    for (var i = 0; i < store.responses.length; i++) {
+      if (store.responses[i].id === id) { rec = store.responses[i]; break; }
+    }
+    if (!rec) return;
+    store.currentId = id;
+    answers = JSON.parse(JSON.stringify(rec.answers || {}));
+    saveStore();
+    renderAnswers();
+    updateProgress();
+    updateStatusLine();
+    refreshResponseList();
+    document.getElementById("successBox").hidden = (rec.status !== "complete");
+    closeModal();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    toast("Saved form opened.", "ok");
+  }
+
+  function duplicateResponse(id) {
+    var rec = null;
+    for (var i = 0; i < store.responses.length; i++) {
+      if (store.responses[i].id === id) { rec = store.responses[i]; break; }
+    }
+    if (!rec) return;
+    var copy = {
+      id: uid(), createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(), status: "draft",
+      answers: JSON.parse(JSON.stringify(rec.answers || {}))
+    };
+    store.responses.push(copy);
+    store.currentId = copy.id;
+    answers = JSON.parse(JSON.stringify(copy.answers));
+    saveStore();
+    renderAnswers();
+    updateProgress();
+    updateStatusLine();
+    refreshResponseList();
+    document.getElementById("successBox").hidden = true;
+    closeModal();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    toast("Copied as a new form.", "ok");
+  }
+
+  function deleteResponse(id) {
+    if (!confirm("Delete this saved form? This cannot be undone.")) return;
+    store.responses = store.responses.filter(function (r) { return r.id !== id; });
+    if (store.currentId === id) {
+      store.currentId = null;
+      answers = {};
+      renderAnswers();
+      updateProgress();
+      document.getElementById("successBox").hidden = true;
+    }
+    rememberDeletion(id);
+    saveStore();
+    updateStatusLine();
+    refreshResponseList();
+    toast("Form deleted.", "ok");
+  }
+
+  /* =========================================================
+     9. SAVED FORMS LIST
+     ========================================================= */
+  function refreshResponseList() {
+    updateCount();
+    var list = document.getElementById("responseList");
+    if (!list) return;
+    if (!store.responses.length) {
+      list.innerHTML = '<p class="empty">No saved forms yet.<br>Answers save automatically as you type.</p>';
+      return;
+    }
+    var ordered = store.responses.slice().sort(function (a, b) {
+      var da = new Date(a.updatedAt || a.createdAt || 0).getTime();
+      var db = new Date(b.updatedAt || b.createdAt || 0).getTime();
+      return db - da;
+    });
+    list.innerHTML = "";
+    ordered.forEach(function (r) {
+      var answered = REQ_KEYS.filter(function (k) {
+        return String((r.answers || {})[k] || "").trim() !== "";
+      }).length;
+      var item = document.createElement("div");
+      item.className = "resp";
+      var info = document.createElement("div");
+      info.className = "resp-info";
+      var strong = document.createElement("strong");
+      strong.textContent = (r.status === "complete" ? "✔ Completed form" : "Draft");
+      if (r.id === store.currentId) {
+        var pill = document.createElement("span");
+        pill.className = "pill";
+        pill.textContent = "currently open";
+        strong.appendChild(pill);
+      }
+      info.appendChild(strong);
+      var s1 = document.createElement("span");
+      s1.textContent = "Last saved: " + fmtDate(r.updatedAt || r.createdAt);
+      info.appendChild(s1);
+      var s2 = document.createElement("span");
+      s2.textContent = answered + " of " + REQ_KEYS.length + " questions answered";
+      info.appendChild(s2);
+      var btns = document.createElement("div");
+      btns.className = "resp-btns";
+      btns.appendChild(makeSmallBtn("Open", "open", r.id, ""));
+      btns.appendChild(makeSmallBtn("Duplicate", "dup", r.id, ""));
+      btns.appendChild(makeSmallBtn("Delete", "del", r.id, "danger"));
+      item.appendChild(info);
+      item.appendChild(btns);
+      list.appendChild(item);
+    });
+  }
+
+  function makeSmallBtn(text, act, id, cls) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn small" + (cls ? " " + cls : "");
+    b.textContent = text;
+    b.dataset.act = act;
+    b.dataset.id = id;
+    return b;
+  }
+
+  document.getElementById("responseList").addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest("button[data-act]") : null;
+    if (!btn) return;
+    var act = btn.dataset.act;
+    var id = btn.dataset.id;
+    if (act === "open") openResponse(id);
+    else if (act === "dup") duplicateResponse(id);
+    else if (act === "del") deleteResponse(id);
+  });
+
+  /* =========================================================
+     10. MODALS
+     ========================================================= */
+  var modal = document.getElementById("modalResponses");
+  function openModal() { refreshResponseList(); modal.classList.add("open"); }
+  function closeModal() { modal.classList.remove("open"); }
+  document.getElementById("btnResponses").addEventListener("click", openModal);
+  document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.classList.contains("open")) closeModal();
+  });
+
+  var modalStats = document.getElementById("modalStats");
+  function openStatsModal() {
+    persist(true);
+    renderStats();
+    modalStats.classList.add("open");
+  }
+  function closeStatsModal() { modalStats.classList.remove("open"); }
+  document.getElementById("btnStats").addEventListener("click", openStatsModal);
+  document.getElementById("btnCloseStats").addEventListener("click", closeStatsModal);
+  modalStats.addEventListener("click", function (e) {
+    if (e.target === modalStats) closeStatsModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modalStats.classList.contains("open")) closeStatsModal();
+  });
+  document.getElementById("btnStatsPrint").addEventListener("click", function () {
+    document.body.classList.add("printing-stats");
+    window.print();
+    setTimeout(function () {
+      document.body.classList.remove("printing-stats");
+    }, 800);
+  });
+  window.addEventListener("afterprint", function () {
+    document.body.classList.remove("printing-stats");
+  });
+
+  /* =========================================================
+     11. EXPORT / IMPORT / DOWNLOAD HELPERS
+     ========================================================= */
+  function exportFields() {
+    var fields = [];
+    SCHEMA.forEach(function (stage) {
+      stage.questions.forEach(function (q) {
+        if (q.type === "grid") {
+          q.rows.forEach(function (r) { fields.push({ key: r.id, label: r.text }); });
+        } else if (q.other) {
+          fields.push({ key: q.id, label: q.text });
+          fields.push({ key: q.id + "_other", label: q.text + " [Other]" });
+        } else {
+          fields.push({ key: q.id, label: q.text });
+        }
+      });
+    });
+    return fields;
+  }
+
+  function csvCell(v) {
+    var s = (v === null || v === undefined) ? "" : String(v);
+    if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function buildCSV() {
+    var fields = exportFields();
+    var header = ["Response ID", "Status", "Started", "Last Saved"]
+      .concat(fields.map(function (f) { return f.label; }));
+    var lines = [header.map(csvCell).join(",")];
+    store.responses.forEach(function (r) {
+      var a = r.answers || {};
+      var row = [r.id, r.status, r.createdAt || "", r.updatedAt || ""]
+        .concat(fields.map(function (f) { return a[f.key] || ""; }));
+      lines.push(row.map(csvCell).join(","));
+    });
+    return "\uFEFF" + lines.join("\r\n");
+  }
+
+  function triggerDownload(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.rel = "noopener";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      try { document.body.removeChild(a); } catch (e) {}
+      URL.revokeObjectURL(url);
+    }, 300);
+  }
+
+  function stamp() {
+    var d = new Date();
+    var p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
+           "_" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+  }
+
+  document.getElementById("btnExportCsv").addEventListener("click", function () {
+    if (!store.responses.length) { toast("There are no saved forms to export.", "err"); return; }
+    triggerDownload(
+      new Blob([buildCSV()], { type: "text/csv;charset=utf-8" }),
+      "Corinth_SBA_Responses_" + stamp() + ".csv"
+    );
+    toast("CSV downloaded to your device.", "ok");
+  });
+
+  document.getElementById("btnExportJson").addEventListener("click", function () {
+    if (!store.responses.length) { toast("There are no saved forms to back up.", "err"); return; }
+    var data = {
+      exportedAt: new Date().toISOString(),
+      form: "An Investigation into the Effects of Family Conflict on Children's Behaviour in Corinth, St. David",
+      responses: store.responses
+    };
+    triggerDownload(
+      new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+      "Corinth_SBA_Backup_" + stamp() + ".json"
+    );
+    toast("Backup file downloaded.", "ok");
+  });
+
+  document.getElementById("btnImport").addEventListener("click", function () {
+    document.getElementById("fileImport").click();
+  });
+
+  document.getElementById("fileImport").addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(reader.result);
+        var incoming = Array.isArray(data) ? data : data.responses;
+        if (!Array.isArray(incoming)) throw new Error("Unrecognised file");
+        var added = 0;
+        incoming.forEach(function (r) {
+          if (!r || typeof r !== "object" || !r.answers) return;
+          var newId = uid();
+          for (var i = 0; i < store.responses.length; i++) {
+            if (store.responses[i].id === r.id) { newId = uid(); break; }
+          }
+          store.responses.push({
+            id: newId,
+            createdAt: r.createdAt || new Date().toISOString(),
+            updatedAt: r.updatedAt || new Date().toISOString(),
+            status: r.status === "complete" ? "complete" : "draft",
+            answers: r.answers
+          });
+          added++;
+        });
+        saveStore();
+        refreshResponseList();
+        updateStatusLine();
+        toast(added + " form" + (added === 1 ? "" : "s") + " restored.", "ok");
+      } catch (err) {
+        toast("Could not read that file. Please choose a valid backup.", "err");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+
+  /* =========================================================
+     12. BUTTON WIRING
+     ========================================================= */
+  document.getElementById("btnNew").addEventListener("click", newBlankForm);
+  document.getElementById("btnNewAfter").addEventListener("click", newBlankForm);
+  document.getElementById("btnSaveDraft").addEventListener("click", saveDraft);
+  document.getElementById("btnFinish").addEventListener("click", finishForm);
+  document.getElementById("btnClear").addEventListener("click", clearCurrentForm);
+  document.getElementById("btnStayAfter").addEventListener("click", function () {
+    document.getElementById("successBox").hidden = true;
+  });
+  document.getElementById("btnSavePdf").addEventListener("click", savePDF);
+
+  /* =========================================================
+     12b. SELF-CONTAINED PDF GENERATOR  (works offline)
+     ========================================================= */
+  function sanitizePdfText(s) {
+    return String(s == null ? "" : s)
+      .replace(/\u2013/g, "-").replace(/\u2014/g, "-")
+      .replace(/\u2018/g, "'").replace(/\u2019/g, "'")
+      .replace(/\u201C/g, '"').replace(/\u201D/g, '"')
+      .replace(/\u2026/g, "...").replace(/\u2022/g, "*")
+      .replace(/\u00A0/g, " ")
+      .replace(/[^\x20-\x7E]/g, "?");
+  }
+  function escapePdfStr(s) {
+    return s.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  }
+
+  function createPdfBlob(records) {
+    var PAGE_W = 595.28;
+    var PAGE_H = 841.89;
+    var MARGIN = 44;
+    var CONTENT_W = PAGE_W - 2 * MARGIN;
+    var FOOTER_Y = 26;
+    var BOTTOM_LIMIT = MARGIN + FOOTER_Y;
+
+    function charW(size) { return size * 0.5; }
+
+    function wrap(text, size, maxWidth) {
+      var maxChars = Math.max(1, Math.floor(maxWidth / charW(size)));
+      var words = String(text).split(/\s+/).filter(Boolean);
+      if (!words.length) return [""];
+      var lines = [];
+      var cur = "";
+      words.forEach(function (w) {
+        while (w.length > maxChars) {
+          if (cur) { lines.push(cur); cur = ""; }
+          lines.push(w.slice(0, maxChars));
+          w = w.slice(maxChars);
+        }
+        if ((cur + (cur ? " " : "") + w).length <= maxChars) {
+          cur += (cur ? " " : "") + w;
+        } else {
+          if (cur) lines.push(cur);
+          cur = w;
+        }
+      });
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    var pages = [];
+    var current = null;
+    var y = 0;
+
+    function startPage() {
+      current = [];
+      pages.push(current);
+      y = PAGE_H - MARGIN;
+    }
+    function ensureSpace(h) {
+      if (y - h < BOTTOM_LIMIT) startPage();
+    }
+    function emit(text, size, bold, indent) {
+      var lh = size * 1.4;
+      var x = MARGIN + (indent || 0);
+      var maxW = CONTENT_W - (indent || 0);
+      var lines = wrap(text, size, maxW);
+      lines.forEach(function (line) {
+        ensureSpace(lh);
+        current.push({
+          text: line, x: x, y: y - size, size: size, bold: !!bold
+        });
+        y -= lh;
+      });
+    }
+    function rule() {
+      ensureSpace(10);
+      current.push({ rule: true, x1: MARGIN, x2: PAGE_W - MARGIN, y: y - 3 });
+      y -= 10;
+    }
+    function gap(h) { y -= h; }
+
+    startPage();
+
+    emit("ST. DAVID CATHOLIC SECONDARY SCHOOL", 10, true, 0);
+    emit("CSEC SOCIAL STUDIES SCHOOL-BASED ASSESSMENT (SBA)", 8, false, 0);
+    emit("Generated " + new Date().toLocaleString(), 8, false, 0);
+    gap(4); rule(); gap(6);
+
+    emit("An Investigation into the Effects of Family Conflict on Children's Behaviour in Corinth, St. David",
+         13, true, 0);
+    gap(3);
+    emit("Please answer all 20 questions honestly. Do not write your name on this form; " +
+         "all responses are strictly confidential and anonymous.", 9, false, 0);
+    gap(6); rule(); gap(6);
+
+    records.forEach(function (rec, idx) {
+      if (idx > 0) startPage();
+
+      ensureSpace(30);
+      emit("Response " + (idx + 1) + " of " + records.length +
+           "   ·   " + (rec.status === "complete" ? "COMPLETED" : "DRAFT"),
+           10, true, 0);
+      emit("Started: " + fmtDate(rec.createdAt) +
+           "      Last saved: " + fmtDate(rec.updatedAt), 8, false, 0);
+      gap(3); rule(); gap(3);
+
+      SCHEMA.forEach(function (stage) {
+        ensureSpace(30);
+        emit(stage.title, 10.5, true, 0);
+        rule();
+
+        stage.questions.forEach(function (q) {
+          if (q.type === "grid") {
+            emit(q.text, 9, true, 0);
+            q.rows.forEach(function (r) {
+              var ans = (rec.answers || {})[r.id] || "— (not answered) —";
+              emit(r.text, 8.5, false, 0);
+              emit("Answer: " + ans, 8.5, true, 14);
+            });
+            gap(3);
+          } else {
+            var ans = (rec.answers || {})[q.id] || "— (not answered) —";
+            if (q.other && rec.answers && rec.answers[q.id] === "Other") {
+              var o = rec.answers[q.id + "_other"];
+              if (o) ans = "Other: " + o;
+            }
+            emit(q.text, 9, false, 0);
+            emit("Answer: " + ans, 8.5, true, 14);
+            gap(2);
+          }
+        });
+        gap(3);
+      });
+    });
+
+    var total = pages.length;
+    pages.forEach(function (items, i) {
+      items.push({
+        text: "Page " + (i + 1) + " of " + total,
+        x: PAGE_W - MARGIN - 64, y: FOOTER_Y, size: 7.5, bold: false
+      });
+      items.push({
+        text: "Corinth, St. David — Family Conflict SBA",
+        x: MARGIN, y: FOOTER_Y, size: 7.5, bold: false
+      });
+    });
+
+    var pageObjStart = 5;
+    var pageObjNums = [], contentObjNums = [];
+    for (var i = 0; i < pages.length; i++) {
+      pageObjNums.push(pageObjStart + i * 2);
+      contentObjNums.push(pageObjStart + i * 2 + 1);
+    }
+
+    var streams = pages.map(function (items) {
+      var s = "";
+      items.forEach(function (it) {
+        if (it.rule) {
+          s += it.x1 + " " + it.y + " m " + it.x2 + " " + it.y + " l S\n";
+        } else {
+          var f = it.bold ? "F2" : "F1";
+          s += "BT /" + f + " " + it.size + " Tf 1 0 0 1 " +
+               it.x.toFixed(2) + " " + it.y.toFixed(2) + " Tm (" +
+               escapePdfStr(sanitizePdfText(it.text)) + ") Tj ET\n";
+        }
+      });
+      if (!s.endsWith("\n")) s += "\n";
+      return s;
+    });
+
+    var objs = [];
+    objs.push("<< /Type /Catalog /Pages 2 0 R >>");
+    var kids = pageObjNums.map(function (n) { return n + " 0 R"; }).join(" ");
+    objs.push("<< /Type /Pages /Kids [" + kids + "] /Count " + pages.length + " >>");
+    objs.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+    objs.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+
+    for (var i = 0; i < pages.length; i++) {
+      objs.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " +
+                PAGE_W + " " + PAGE_H + "] " +
+                "/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> " +
+                "/Contents " + contentObjNums[i] + " 0 R >>");
+      objs.push("<< /Length " + streams[i].length + " >>\nstream\n" +
+                streams[i] + "endstream");
+    }
+
+    var out = "%PDF-1.4\n";
+    var offsets = [0];
+    for (var i = 0; i < objs.length; i++) {
+      offsets.push(out.length);
+      out += (i + 1) + " 0 obj\n" + objs[i] + "\nendobj\n";
+    }
+    var xrefPos = out.length;
+    out += "xref\n0 " + (objs.length + 1) + "\n";
+    out += "0000000000 65535 f \n";
+    for (var i = 1; i <= objs.length; i++) {
+      out += ("0000000000" + offsets[i]).slice(-10) + " 00000 n \n";
+    }
+    out += "trailer\n<< /Size " + (objs.length + 1) + " /Root 1 0 R >>\n";
+    out += "startxref\n" + xrefPos + "\n%%EOF\n";
+
+    return new Blob([out], { type: "application/pdf" });
+  }
+
+  /* =========================================================
+     12c. SAVE FILE — picker / share / download
+     ========================================================= */
+  async function saveFile(blob, filename) {
+    /* 1) Native Save As picker: PC Chrome/Edge, Android Chrome */
+    if (typeof window.showSaveFilePicker === "function") {
+      try {
+        var handle = await window.showSaveFilePicker({
+          suggestedName: filename,
+          types: [{
+            description: "PDF document",
+            accept: { "application/pdf": [".pdf"] }
+          }]
+        });
+        var writable = await handle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        return { ok: true, method: "picker" };
+      } catch (e) {
+        if (e && e.name === "AbortError") {
+          return { ok: false, method: "cancel" };
+        }
+      }
+    }
+
+    /* 2) Web Share with file: iOS Safari/Chrome, Android */
+    if (navigator.canShare && typeof navigator.share === "function") {
+      try {
+        var file = new File([blob], filename, { type: "application/pdf" });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: filename,
+            text: "Corinth SBA — Family Conflict Form"
+          });
+          return { ok: true, method: "share" };
+        }
+      } catch (e) {
+        if (e && e.name === "AbortError") {
+          return { ok: false, method: "cancel" };
+        }
+      }
+    }
+
+    /* 3) Universal fallback: standard browser download */
+    triggerDownload(blob, filename);
+    return { ok: true, method: "download" };
+  }
+
+  function collectRecordsForExport() {
+    var hasCurrent = Object.keys(answers).some(function (k) {
+      return String(answers[k] || "").trim() !== "";
+    });
+    var rec = currentRecord();
+
+    if (rec) {
+      rec.answers = JSON.parse(JSON.stringify(answers));
+      rec.updatedAt = new Date().toISOString();
+      saveStore();
+    } else if (hasCurrent) {
+      rec = { id: uid(), createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(), status: "draft",
+              answers: JSON.parse(JSON.stringify(answers)) };
+      store.responses.push(rec);
+      store.currentId = rec.id;
+      saveStore();
+      updateCount();
+      updateStatusLine();
+      refreshResponseList();
+    }
+
+    var records = [];
+    if (rec) {
+      records.push({
+        id: rec.id, createdAt: rec.createdAt, updatedAt: rec.updatedAt,
+        status: rec.status, answers: JSON.parse(JSON.stringify(answers))
+      });
+      store.responses.forEach(function (r) {
+        if (r.id !== rec.id) records.push(r);
+      });
+    } else if (store.responses.length) {
+      records = store.responses.slice();
+    }
+    return records;
+  }
+
+  function savePDF() {
+    var records = collectRecordsForExport();
+    if (!records.length) {
+      toast("Nothing to save yet — fill in some answers first.", "err");
+      return;
+    }
+
+    var btn = document.getElementById("btnSavePdf");
+    var orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Preparing file…";
+
+    var blob;
+    try {
+      blob = createPdfBlob(records);
+    } catch (err) {
+      console.error(err);
+      btn.disabled = false;
+      btn.textContent = orig;
+      toast("Could not create PDF: " + err.message, "err");
+      return;
+    }
+
+    var filename = "Corinth_SBA_" + stamp() + ".pdf";
+
+    saveFile(blob, filename).then(function (result) {
+      btn.disabled = false;
+      btn.textContent = orig;
+      if (!result.ok) {
+        if (result.method === "cancel") return;
+        toast("Could not save file.", "err");
+        return;
+      }
+      if (result.method === "picker") {
+        toast("PDF saved to your chosen location.", "ok");
+      } else if (result.method === "share") {
+        toast("Choose where to save (Files, Drive, etc.).", "ok");
+      } else {
+        toast("PDF downloaded — check your Downloads folder.", "ok");
+      }
+    }).catch(function (err) {
+      console.error(err);
+      btn.disabled = false;
+      btn.textContent = orig;
+      toast("Could not save file.", "err");
+    });
+  }
+
+  /* =========================================================
+     12d. STATISTICS
+     ========================================================= */
+  var LIKERT_COLORS = {
+    "Strongly Agree":    "#1f7a3f",
+    "Agree":             "#6fbf85",
+    "Neutral":           "#b8c4cc",
+    "Disagree":          "#e0a89f",
+    "Strongly Disagree": "#b3261e"
+  };
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function computeStats(records) {
+    var stats = {};
+    SCHEMA.forEach(function (stage) {
+      stage.questions.forEach(function (q) {
+        if (q.type === "radio") {
+          var s = { type: "radio", text: q.text, options: {}, otherTexts: [], other: !!q.other };
+          q.options.forEach(function (o) { s.options[o] = 0; });
+          if (q.other) s.options["Other"] = 0;
+          stats[q.id] = s;
+        } else if (q.type === "grid") {
+          var g = { type: "grid", text: q.text, rows: [] };
+          q.rows.forEach(function (r) {
+            var row = { id: r.id, text: r.text, options: {} };
+            q.columns.forEach(function (c) { row.options[c] = 0; });
+            g.rows.push(row);
+          });
+          stats[q.id] = g;
+        } else if (q.type === "textarea") {
+          stats[q.id] = { type: "textarea", text: q.text, values: [] };
+        }
+      });
+    });
+
+    records.forEach(function (rec) {
+      var a = rec.answers || {};
+      SCHEMA.forEach(function (stage) {
+        stage.questions.forEach(function (q) {
+          if (q.type === "radio") {
+            var ans = a[q.id];
+            if (ans === "Other" && q.other) {
+              stats[q.id].options["Other"]++;
+              if (a[q.id + "_other"]) stats[q.id].otherTexts.push(a[q.id + "_other"]);
+            } else if (ans && stats[q.id].options[ans] !== undefined) {
+              stats[q.id].options[ans]++;
+            }
+          } else if (q.type === "grid") {
+            q.rows.forEach(function (r, ri) {
+              var ans = a[r.id];
+              if (ans && stats[q.id].rows[ri].options[ans] !== undefined) {
+                stats[q.id].rows[ri].options[ans]++;
+              }
+            });
+          } else if (q.type === "textarea") {
+            if (a[q.id]) stats[q.id].values.push(a[q.id]);
+          }
+        });
+      });
+    });
+
+    return stats;
+  }
+
+  function renderStats() {
+    var body = document.getElementById("statsBody");
+    var records = store.responses;
+
+    if (!records.length) {
+      body.innerHTML = '<p class="empty">No saved responses yet.<br>' +
+        'Fill out and save a form — statistics will appear here automatically.</p>';
+      return;
+    }
+
+    var completed = records.filter(function (r) { return r.status === "complete"; }).length;
+    var drafts = records.length - completed;
+    var stats = computeStats(records);
+    var html = "";
+
+    html += '<div class="stat-summary">' +
+      '<div><strong>' + records.length + '</strong>Total saved forms</div>' +
+      '<div><strong>' + completed + '</strong>Completed</div>' +
+      '<div><strong>' + drafts + '</strong>Draft' + (drafts === 1 ? "" : "s") + '</div>' +
+      '</div>';
+
+    SCHEMA.forEach(function (stage) {
+      html += '<h4 class="stat-stage">' + escapeHtml(stage.title) + '</h4>';
+
+      stage.questions.forEach(function (q) {
+        if (q.type === "radio") {
+          var s = stats[q.id];
+          var answered = 0;
+          Object.keys(s.options).forEach(function (k) { answered += s.options[k]; });
+
+          html += '<div class="stat-block">';
+          html += '<p class="stat-q">' + escapeHtml(q.text) + '</p>';
+          html += '<p class="stat-meta">' + answered + ' of ' + records.length + ' answered</p>';
+
+          Object.keys(s.options).forEach(function (opt) {
+            var count = s.options[opt];
+            var percent = answered > 0 ? (count / answered * 100) : 0;
+            html += '<div class="stat-row">' +
+              '<div class="stat-label">' + escapeHtml(opt) + '</div>' +
+              '<div class="stat-bar-wrap"><div class="stat-bar" style="width:' +
+                percent.toFixed(1) + '%"></div></div>' +
+              '<div class="stat-val">' + count + ' (' + percent.toFixed(0) + '%)</div>' +
+              '</div>';
+          });
+
+          if (s.otherTexts && s.otherTexts.length) {
+            html += '<div class="stat-other"><strong>Other responses:</strong><ul>';
+            s.otherTexts.forEach(function (t) {
+              html += '<li>' + escapeHtml(t) + '</li>';
+            });
+            html += '</ul></div>';
+          }
+          html += '</div>';
+
+        } else if (q.type === "grid") {
+          var g = stats[q.id];
+          html += '<div class="stat-block">';
+          html += '<p class="stat-q">' + escapeHtml(q.text) + '</p>';
+
+          g.rows.forEach(function (row) {
+            var cols = Object.keys(row.options);
+            var answered = 0;
+            cols.forEach(function (k) { answered += row.options[k]; });
+
+            html += '<div class="likert-row">';
+            html += '<p class="likert-label">' + escapeHtml(row.text) + '</p>';
+            html += '<p class="stat-meta">' + answered + ' of ' + records.length + ' answered</p>';
+
+            if (answered > 0) {
+              html += '<div class="likert-bar">';
+              cols.forEach(function (col) {
+                var count = row.options[col];
+                var width = (count / answered * 100);
+                if (width > 0) {
+                  html += '<div class="likert-seg" style="width:' + width.toFixed(2) +
+                    '%;background:' + (LIKERT_COLORS[col] || "#888") +
+                    '" title="' + escapeHtml(col) + ': ' + count + '"></div>';
+                }
+              });
+              html += '</div>';
+            } else {
+              html += '<div class="likert-bar likert-empty">No responses yet</div>';
+            }
+
+            html += '<div class="likert-legend">';
+            cols.forEach(function (col) {
+              html += '<span><i style="background:' + (LIKERT_COLORS[col] || "#888") +
+                '"></i>' + escapeHtml(col) + ': <strong>' + row.options[col] + '</strong></span>';
+            });
+            html += '</div></div>';
+          });
+          html += '</div>';
+
+        } else if (q.type === "textarea") {
+          var t = stats[q.id];
+          html += '<div class="stat-block">';
+          html += '<p class="stat-q">' + escapeHtml(q.text) + '</p>';
+          html += '<p class="stat-meta">' + t.values.length + ' response' +
+            (t.values.length === 1 ? "" : "s") + '</p>';
+          if (t.values.length) {
+            html += '<ol class="stat-texts">';
+            t.values.forEach(function (v) { html += '<li>' + escapeHtml(v) + '</li>'; });
+            html += '</ol>';
+          }
+          html += '</div>';
+        }
+      });
+    });
+
+    body.innerHTML = html;
+  }
+
+  /* Flush pending auto-save before leaving */
+  window.addEventListener("beforeunload", function () {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; persist(true); }
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden" && saveTimer) {
+      clearTimeout(saveTimer); saveTimer = null; persist(true);
+    }
+  });
+
+  /* =========================================================
+     13. TOAST
+     ========================================================= */
+  var toastTimer = null;
+  function toast(msg, kind) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.className = "toast show" + (kind ? " " + kind : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.className = "toast"; }, 3200);
+  }
+
+  /* =========================================================
+     14. AUTHENTICATED CLOUD SYNC
+     ========================================================= */
+  function cloudConfig() {
+    var config = window.SUPABASE_CONFIG || {};
+    var url = String(config.url || "").replace(/\/+$/, "");
+    var key = String(config.anonKey || "");
+    if (!/^https:\/\/[^/]+$/.test(url) || !key || /YOUR[_-]/i.test(key) ||
+        /YOUR[_-]/i.test(url) || /service_role|sb_secret_/i.test(key)) return null;
+    return { url: url, anonKey: key };
+  }
+
+  function setCloudStatus(message, kind) {
+    var status = document.getElementById("cloudStatus");
+    var label = status.querySelector("span");
+    label.textContent = message;
+    status.className = "cloud-status" + (kind ? " " + kind : "");
+  }
+
+  function saveAuthSession(session) {
+    authSession = session;
+    try {
+      if (session) localStorage.setItem(AUTH_KEY, JSON.stringify(session));
+      else localStorage.removeItem(AUTH_KEY);
+    } catch (e) {
+      console.warn("Could not save cloud sign-in:", e);
+      if (session) setCloudStatus("Signed in, but this browser cannot save the session.", "error");
+    }
+    renderAccountState();
+  }
+
+  function loadAuthSession() {
+    try {
+      var raw = localStorage.getItem(AUTH_KEY);
+      authSession = raw ? JSON.parse(raw) : null;
+      if (authSession && (!authSession.access_token || !authSession.refresh_token)) authSession = null;
+    } catch (e) {
+      console.warn("Could not read cloud sign-in:", e);
+      authSession = null;
+    }
+    renderAccountState();
+  }
+
+  async function authRequest(path, body) {
+    var config = cloudConfig();
+    if (!config) throw new Error("Cloud database is not configured yet.");
+    var response = await fetch(config.url + "/auth/v1/" + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": config.anonKey },
+      body: JSON.stringify(body)
+    });
+    var payload = await response.json().catch(function () { return {}; });
+    if (!response.ok) throw new Error(payload.msg || payload.message || payload.error_description || payload.error || "Sign-in request failed.");
+    return payload;
+  }
+
+  async function refreshAuthSession() {
+    if (!authSession || !authSession.refresh_token) return false;
+    try {
+      var refreshed = await authRequest("token?grant_type=refresh_token", {
+        refresh_token: authSession.refresh_token
+      });
+      refreshed.expires_at = Math.floor(Date.now() / 1000) + (refreshed.expires_in || 3600);
+      saveAuthSession(refreshed);
+      return true;
+    } catch (err) {
+      if (!navigator.onLine) return false;
+      saveAuthSession(null);
+      throw err;
+    }
+  }
+
+  async function cloudRequest(path, options, retry) {
+    var config = cloudConfig();
+    if (!config) throw new Error("Cloud database is not configured yet.");
+    if (!authSession || !authSession.access_token) throw new Error("Sign in to sync responses.");
+    if (authSession.expires_at && authSession.expires_at < Math.floor(Date.now() / 1000) + 60) {
+      await refreshAuthSession();
+      if (!authSession) throw new Error("Your cloud sign-in expired. Sign in again.");
+    }
+    var requestOptions = options || {};
+    var headers = {
+      "apikey": config.anonKey,
+      "Authorization": "Bearer " + authSession.access_token
+    };
+    Object.keys(requestOptions.headers || {}).forEach(function (key) {
+      headers[key] = requestOptions.headers[key];
+    });
+    var response = await fetch(config.url + "/rest/v1/" + path, {
+      method: requestOptions.method || "GET",
+      headers: headers,
+      body: requestOptions.body
+    });
+    if (response.status === 401 && retry !== false && authSession.refresh_token) {
+      await refreshAuthSession();
+      if (!authSession) throw new Error("Your cloud sign-in expired. Sign in again.");
+      return cloudRequest(path, options, false);
+    }
+    var text = await response.text();
+    if (!response.ok) {
+      var message = text;
+      try {
+        var errorData = JSON.parse(text);
+        message = errorData.message || errorData.error || text;
+      } catch (e) {}
+      throw new Error(message || ("Cloud request failed (" + response.status + ")."));
+    }
+    return text ? JSON.parse(text) : null;
+  }
+
+  function scheduleCloudSync() {
+    if (!authSession || !cloudConfig() || !navigator.onLine || syncing) return;
+    setCloudStatus("Changes saved on this device · syncing shortly…");
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () {
+      syncTimer = null;
+      syncCloud().catch(function (err) {
+        console.error("Cloud sync failed:", err);
+        setCloudStatus("Sync failed: " + err.message, "error");
+      });
+    }, 1200);
+  }
+
+  function recordTime(value) {
+    var time = new Date(value || 0).getTime();
+    return isNaN(time) ? 0 : time;
+  }
+
+  async function syncCloud() {
+    if (syncRunning) return;
+    clearTimeout(syncTimer);
+    syncTimer = null;
+    if (!cloudConfig()) {
+      setCloudStatus("Set up Supabase to enable shared cloud sync.");
+      return;
+    }
+    if (!authSession) {
+      setCloudStatus("Offline-ready · sign in to sync across devices.");
+      return;
+    }
+    if (!navigator.onLine) {
+      setCloudStatus("Offline · changes are saved on this device and queued.");
+      return;
+    }
+    syncRunning = true;
+    syncing = true;
+    var syncEditVersion = editVersion;
+    var syncCurrentId = store.currentId;
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      persist(true);
+    }
+    setCloudStatus("Syncing shared responses…");
+    try {
+      var remote = await cloudRequest(
+        "responses?select=id,created_at,updated_at,status,answers,deleted_at&order=updated_at.asc",
+        { headers: { "Range": "0-9999" } }
+      );
+      if (editVersion !== syncEditVersion && store.currentId === syncCurrentId) {
+        var pendingRecord = currentRecord();
+        if (pendingRecord) {
+          pendingRecord.answers = JSON.parse(JSON.stringify(answers));
+          pendingRecord.updatedAt = new Date().toISOString();
+          if (pendingRecord.status === "complete") pendingRecord.status = "draft";
+        }
+      }
+      var winners = {};
+      function offer(id, kind, version, value) {
+        if (!id) return;
+        var current = winners[id];
+        var nextTime = recordTime(version);
+        var currentTime = current ? recordTime(current.version) : -1;
+        if (!current || nextTime > currentTime ||
+            (nextTime === currentTime && kind === "deleted")) {
+          winners[id] = { kind: kind, version: version, value: value };
+        }
+      }
+
+      store.responses.forEach(function (rec) {
+        offer(rec.id, "active", rec.updatedAt || rec.createdAt, rec);
+      });
+      store.deletedRecords.forEach(function (item) {
+        offer(item.id, "deleted", item.deletedAt, item);
+      });
+      (remote || []).forEach(function (row) {
+        if (row.deleted_at) {
+          offer(row.id, "deleted", row.deleted_at, { id: row.id, deletedAt: row.deleted_at });
+        } else {
+          offer(row.id, "active", row.updated_at, {
+            id: row.id,
+            createdAt: row.created_at,
+            updatedAt: row.updated_at,
+            status: row.status === "complete" ? "complete" : "draft",
+            answers: row.answers || {}
+          });
+        }
+      });
+
+      var merged = [];
+      var deleted = [];
+      Object.keys(winners).forEach(function (id) {
+        var item = winners[id];
+        if (item.kind === "deleted") deleted.push(item.value);
+        else merged.push(item.value);
+      });
+      store.responses = merged;
+      store.deletedRecords = deleted;
+      if (store.currentId && !store.responses.some(function (item) { return item.id === store.currentId; })) {
+        store.currentId = null;
+        answers = {};
+      } else {
+        var current = currentRecord();
+        if (current) answers = JSON.parse(JSON.stringify(current.answers || {}));
+      }
+
+      var userId = authSession.user && authSession.user.id;
+      if (!userId) throw new Error("Could not identify the signed-in account. Sign in again.");
+      var rows = merged.map(function (rec) {
+        return {
+          id: rec.id,
+          created_at: rec.createdAt || new Date().toISOString(),
+          updated_at: rec.updatedAt || new Date().toISOString(),
+          status: rec.status === "complete" ? "complete" : "draft",
+          answers: rec.answers || {},
+          deleted_at: null,
+          updated_by: userId
+        };
+      });
+      deleted.forEach(function (item) {
+        rows.push({
+          id: item.id,
+          updated_at: item.deletedAt,
+          status: "draft",
+          answers: {},
+          deleted_at: item.deletedAt,
+          updated_by: userId
+        });
+      });
+      if (rows.length) {
+        await cloudRequest("responses?on_conflict=id", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates,return=minimal"
+          },
+          body: JSON.stringify(rows)
+        });
+      }
+      var editedDuringSync = editVersion !== syncEditVersion;
+      if (editedDuringSync && store.currentId === syncCurrentId) {
+        var latestRecord = currentRecord();
+        if (latestRecord) {
+          latestRecord.answers = JSON.parse(JSON.stringify(answers));
+          latestRecord.updatedAt = new Date().toISOString();
+          if (latestRecord.status === "complete") latestRecord.status = "draft";
+        }
+      }
+      saveStore();
+      if (!editedDuringSync) renderAnswers();
+      updateProgress();
+      updateCount();
+      updateStatusLine();
+      refreshResponseList();
+      document.getElementById("successBox").hidden = !(currentRecord() && currentRecord().status === "complete");
+      setCloudStatus("Cloud synced · " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), "online");
+    } finally {
+      syncing = false;
+      syncRunning = false;
+      if (editVersion !== syncEditVersion) scheduleCloudSync();
+    }
+  }
+
+  function renderAccountState() {
+    var configured = !!cloudConfig();
+    var form = document.getElementById("accountForm");
+    if (!form) return;
+    var fields = form.querySelectorAll("label");
+    var signedIn = !!(authSession && authSession.access_token);
+    fields[0].hidden = signedIn;
+    fields[1].hidden = signedIn;
+    document.getElementById("btnSignIn").hidden = signedIn;
+    document.getElementById("btnSignOut").hidden = !signedIn;
+    document.getElementById("btnSyncNow").hidden = !signedIn;
+    document.getElementById("btnSignIn").disabled = !configured;
+    document.getElementById("btnSyncNow").disabled = !configured;
+    var note = document.getElementById("accountNote");
+    if (!configured) {
+      note.textContent = "Add your Supabase project URL and publishable anon key in supabase-config.js. See README.md for database setup.";
+      setCloudStatus("Offline-ready · configure Supabase to share data across devices.");
+    } else if (signedIn) {
+      note.textContent = "Signed in as " + ((authSession.user && authSession.user.email) || "an approved account") + ". Changes sync when online; edits made offline stay queued on this device.";
+      if (!navigator.onLine) setCloudStatus("Offline · changes are saved on this device and queued.");
+    } else {
+      note.textContent = "Sign in with an account approved by the project owner. Your local drafts remain available offline.";
+      setCloudStatus("Offline-ready · sign in to sync across devices.");
+    }
+  }
+
+  var accountModal = document.getElementById("modalAccount");
+  document.getElementById("btnAccount").addEventListener("click", function () {
+    renderAccountState();
+    accountModal.classList.add("open");
+  });
+  document.getElementById("btnCloseAccount").addEventListener("click", function () {
+    accountModal.classList.remove("open");
+  });
+  accountModal.addEventListener("click", function (e) {
+    if (e.target === accountModal) accountModal.classList.remove("open");
+  });
+  document.getElementById("accountForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var button = document.getElementById("btnSignIn");
+    button.disabled = true;
+    try {
+      var session = await authRequest("token?grant_type=password", {
+        email: document.getElementById("accountEmail").value.trim(),
+        password: document.getElementById("accountPassword").value
+      });
+      session.expires_at = Math.floor(Date.now() / 1000) + (session.expires_in || 3600);
+      saveAuthSession(session);
+      document.getElementById("accountPassword").value = "";
+      await syncCloud();
+      toast("Signed in and responses synced.", "ok");
+    } catch (err) {
+      console.error("Cloud sign-in failed:", err);
+      setCloudStatus("Sign-in or sync failed: " + err.message, "error");
+      toast("Could not sign in or sync: " + err.message, "err");
+    } finally {
+      button.disabled = !cloudConfig();
+    }
+  });
+  document.getElementById("btnSignOut").addEventListener("click", async function () {
+    try {
+      if (authSession && navigator.onLine && cloudConfig()) {
+        var config = cloudConfig();
+        await fetch(config.url + "/auth/v1/logout", {
+          method: "POST",
+          headers: { "apikey": config.anonKey, "Authorization": "Bearer " + authSession.access_token }
+        });
+      }
+    } catch (err) {
+      console.warn("Cloud sign-out request failed:", err);
+    }
+    saveAuthSession(null);
+    setCloudStatus("Signed out · saved responses remain on this device.");
+  });
+  document.getElementById("btnSyncNow").addEventListener("click", function () {
+    syncCloud().then(function () { toast("Cloud sync complete.", "ok"); }).catch(function (err) {
+      console.error("Cloud sync failed:", err);
+      setCloudStatus("Sync failed: " + err.message, "error");
+      toast("Could not sync: " + err.message, "err");
+    });
+  });
+  window.addEventListener("online", function () {
+    if (authSession) syncCloud().catch(function (err) {
+      console.error("Cloud sync failed:", err);
+      setCloudStatus("Sync failed: " + err.message, "error");
+    });
+    else renderAccountState();
+  });
+  window.addEventListener("offline", function () {
+    setCloudStatus("Offline · changes are saved on this device and queued.");
+  });
+
+  /* =========================================================
+     15. INIT
+     ========================================================= */
+  function init() {
+    buildForm();
+    loadStore();
+    var rec = currentRecord();
+    answers = rec ? JSON.parse(JSON.stringify(rec.answers || {})) : {};
+    renderAnswers();
+    updateProgress();
+    updateCount();
+    updateStatusLine();
+    refreshResponseList();
+    if (rec && rec.status === "complete") {
+      document.getElementById("successBox").hidden = false;
+    }
+    loadAuthSession();
+    if (authSession && navigator.onLine) {
+      syncCloud().catch(function (err) {
+        console.error("Cloud sync failed:", err);
+        setCloudStatus("Sync failed: " + err.message, "error");
+      });
+    }
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("./sw.js").catch(function (err) {
+        console.error("Offline support could not be enabled:", err);
+      });
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

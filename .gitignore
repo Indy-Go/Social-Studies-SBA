@@ -1,0 +1,14 @@
+*
+!.gitignore
+!index.html
+!manifest.webmanifest
+!supabase-config.js
+!supabase-schema.sql
+!sw.js
+!icon.svg
+!README.md
+!.github/
+.github/*
+!.github/workflows/
+!.github/workflows/pages.yml
+!.github/workflows/pages.yml
