@@ -2007,6 +2007,14 @@
     }
     setCloudStatus("Syncing shared responses…");
     try {
+      var authorized = await cloudRequest("rpc/is_authorized_user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}"
+      });
+      if (authorized !== true) {
+        throw new Error("This cloud account is not approved to access shared responses. Ask the project owner to authorize this account.");
+      }
       var remote = await cloudRequest(
         "responses?select=id,created_at,updated_at,status,answers,deleted_at&order=updated_at.asc",
         { headers: { "Range": "0-9999" } }
